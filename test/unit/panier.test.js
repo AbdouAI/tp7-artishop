@@ -45,5 +45,13 @@ describe("Panier", () => {
       expect(total).to.equal(1000);
     });
 
+    it("TC07 - applique RAMADAN20 une seule fois même si le code est répété", () => {
+      // 500 × (1 - 20 %) + 35 = 435 MAD.
+      const total = calculerTotal(tajines, {
+        ville: "Rabat",
+        codes: ["RAMADAN20", "RAMADAN20"]
+      });
+      expect(total).to.equal(435);
+    });
   });
 });
