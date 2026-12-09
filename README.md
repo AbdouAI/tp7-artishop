@@ -2,85 +2,60 @@
 
 Boutique en ligne de produits artisanaux marocains. Projet fil rouge du cours DevOps.
 
-## Fonctionnalités
-
-- Catalogue de produits, avec filtre par catégorie
-- Fiche produit
-- Panier : ajout, suppression, calcul du total, contrôle du stock
-- Codes promo (RAMADAN20 : −20 %, BIENVENUE10 : −10 %), un même code ne compte qu'une fois
-- Livraison selon la ville, offerte à partir de 1 000 MAD
-- Commande avec paiement (passerelle simulée)
-
 ## Prérequis
 
 - Node.js 18 ou plus récent
+- GNU Make 4.x
 - Git
 
 ## Installation et lancement
 
 ```bash
-npm install
-npm start
+make install
+make start
 ```
 
-Puis ouvrir http://localhost:3000 dans le navigateur.
+Puis ouvrir http://localhost:3000 dans le navigateur. Le port peut être changé avec `make start PORT=4000`.
 
-Le port peut être changé avec la variable d'environnement `PORT`.
-
-## Tests (séance 7)
-
-Outils : Mocha (lanceur), Chai (assertions), Sinon (doublures), Supertest (API), c8 (couverture).
+## Tests automatisés
 
 ```bash
-npm test                  # tous les tests
-npm run test:unit         # tests unitaires (test/unit)
-npm run test:integration  # tests d'intégration de l'API (test/integration)
-npm run coverage          # couverture, échoue sous 80 %
+make test-unit         # tests unitaires du panier et de la commande
+make test-integration  # tests d'intégration de l'API
+make test              # tous les tests
+make coverage          # couverture des modules métier panier.js et commande.js
 ```
 
-Avec make : `make test-unit`, `make test-integration`, `make test`, `make coverage`.
-`make package` lance les tests avant de créer l'archive : si un test échoue, aucune archive n'est produite.
+Les tests utilisent Mocha, Chai et Sinon. Supertest vérifie l'API Express ; les stubs Sinon remplacent la passerelle de paiement pour que les tests soient rapides et déterministes.
 
-### Kata TDD (incident RAMADAN20)
+## Kata TDD : correction de RAMADAN20
 
-Dans `src/panier.js`, remplacer `const uniques = [...new Set(codes)];` par `const uniques = codes;`
-pour retrouver la version buguée : le test « n'applique RAMADAN20 qu'une seule fois » échoue (355 au lieu de 435).
+Le test TC07 vérifie que le même code promotionnel ne peut pas être appliqué deux fois à une commande. Le correctif déduplique les codes avec `new Set(codes)`. Le seuil de livraison gratuite est nommé `SEUIL_LIVRAISON_GRATUITE`.
+
+L'historique Git doit montrer les trois étapes du kata :
+
+1. **RED** : ajout du test TC07 alors que le bug est présent (500 MAD avec deux remises de 20 %, puis 35 MAD de livraison = 355 MAD au lieu de 435 MAD).
+2. **GREEN** : déduplication des codes promotionnels ; le test passe à 435 MAD.
+3. **REFACTOR** : remplacement du nombre magique `1000` par `SEUIL_LIVRAISON_GRATUITE`.
+
+## Création de l'archive
+
+```bash
+make package
+```
+
+La cible `package` dépend de `test` : si un test échoue, l'archive n'est pas créée. L'archive est générée dans `dist/`.
 
 ## API
 
 | Méthode | Route | Description |
 |---|---|---|
 | GET | `/health` | Vérifie que l'application répond |
-| GET | `/api/products` | Liste des produits (`?category=Poterie` pour filtrer) |
+| GET | `/api/products` | Liste le catalogue (`?category=Poterie` pour filtrer) |
 | GET | `/api/products/:id` | Détail d'un produit |
 | GET | `/api/cart` | Contenu du panier et total |
 | POST | `/api/cart` | Ajoute un produit : `{ "productId": 1, "quantity": 2 }` |
 | DELETE | `/api/cart/:productId` | Retire un produit du panier |
 | GET | `/api/delivery?city=Rabat` | Frais de livraison pour une ville |
-| POST | `/api/cart/total` | Total à payer : `{ "city": "Rabat", "codes": ["RAMADAN20"] }` |
-| POST | `/api/orders` | Passe la commande (paiement simulé) et vide le panier : `{ "city": "Rabat" }` |
-
-## Structure
-
-```
-artishop/
-├── public/              # Front : HTML, CSS, JavaScript
-├── src/
-│   ├── app.js           # Routes de l'API
-│   ├── server.js        # Démarrage du serveur
-│   ├── panier.js        # Règles métier du panier (séance 7)
-│   ├── commande.js      # Passage de commande (séance 7)
-│   ├── paiement.js      # Passerelle de paiement simulée (séance 7)
-│   └── data/
-│       ├── products.js
-│       └── delivery.js
-├── test/
-│   ├── unit/            # Tests unitaires : panier, commande
-│   └── integration/     # Tests d'intégration : API
-├── Makefile
-├── .gitignore
-├── package.json
-└── README.md
-```
-
-Le panier est gardé en mémoire : il est vidé à chaque redémarrage du serveur.
+| POST | `/api/cart/total` | Calcule le total : `{ "city": "Rabat", "codes": ["RAMADAN20"] }` |
+| POST | `/api/orders` | Passe commande et déclenche le paiement simulé |

@@ -1,0 +1,92 @@
+npm test
+
+> artishop@1.1.0 test
+> mocha "test/**/*.test.js"
+
+
+
+  API ArtiShop (intégration : routes + règles métier)
+    [32m✔[39m GET /health répond ok
+    [32m✔[39m GET /api/products renvoie le catalogue
+    [32m✔[39m POST /api/cart/total applique RAMADAN20 et la livraison
+    [32m✔[39m POST /api/cart/total refuse une ville non desservie
+    [32m✔[39m POST /api/orders accepte la commande avec un stub de paiement
+    [32m✔[39m POST /api/orders renvoie 402 si le paiement est refusé
+
+  Commande – paiement simulé (stub Sinon)
+    [32m✔[39m retourne PAYEE et transmet le bon montant lorsque le paiement est accepté
+    [32m✔[39m retourne REFUSEE lorsque le paiement est refusé
+
+  Panier
+    verifierQuantite
+      [32m✔[39m TC01 - refuse une quantité inférieure à la limite basse (0)
+      [32m✔[39m TC02 - accepte la quantité minimale valide (1)
+      [32m✔[39m TC03 - accepte la quantité maximale disponible (12)
+      [32m✔[39m TC04 - refuse une quantité supérieure au stock (13)
+    calculerTotal
+      [32m✔[39m TC05 - ajoute 35 MAD de livraison sous 1 000 MAD
+      [32m✔[39m TC06 - offre la livraison à partir de 1 000 MAD
+      1) TC07 - applique RAMADAN20 une seule fois même si le code est répété
+
+
+  14 passing (64ms)
+  1 failing
+
+  1) Panier
+       calculerTotal
+         TC07 - applique RAMADAN20 une seule fois même si le code est répété:
+
+      AssertionError: expected 355 to equal 435
+      + expected - actual
+
+      -355
+      +435
+      
+      at Context.<anonymous> (test/unit/panier.test.js:54:24)
+      at process.processImmediate (node:internal/timers:485:21)
+
+
+
+make: *** [Makefile:80: test] Error 1
+
+[Verification] make package exit status with the bug reintroduced: 2
+
+===== Après correction du bug =====
+npm test
+
+> artishop@1.1.0 test
+> mocha "test/**/*.test.js"
+
+
+
+  API ArtiShop (intégration : routes + règles métier)
+    [32m✔[39m GET /health répond ok
+    [32m✔[39m GET /api/products renvoie le catalogue
+    [32m✔[39m POST /api/cart/total applique RAMADAN20 et la livraison
+    [32m✔[39m POST /api/cart/total refuse une ville non desservie
+    [32m✔[39m POST /api/orders accepte la commande avec un stub de paiement
+    [32m✔[39m POST /api/orders renvoie 402 si le paiement est refusé
+
+  Commande – paiement simulé (stub Sinon)
+    [32m✔[39m retourne PAYEE et transmet le bon montant lorsque le paiement est accepté
+    [32m✔[39m retourne REFUSEE lorsque le paiement est refusé
+
+  Panier
+    verifierQuantite
+      [32m✔[39m TC01 - refuse une quantité inférieure à la limite basse (0)
+      [32m✔[39m TC02 - accepte la quantité minimale valide (1)
+      [32m✔[39m TC03 - accepte la quantité maximale disponible (12)
+      [32m✔[39m TC04 - refuse une quantité supérieure au stock (13)
+    calculerTotal
+      [32m✔[39m TC05 - ajoute 35 MAD de livraison sous 1 000 MAD
+      [32m✔[39m TC06 - offre la livraison à partir de 1 000 MAD
+      [32m✔[39m TC07 - applique RAMADAN20 une seule fois même si le code est répété
+
+
+  15 passing (68ms)
+
+mkdir -p dist
+tar -czf dist/artishop-1.1.0.tar.gz src public package.json package-lock.json README.md
+Archive créée : dist/artishop-1.1.0.tar.gz
+
+[Verification] Archive created after all tests passed.

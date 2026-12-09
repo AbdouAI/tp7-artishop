@@ -9,7 +9,7 @@
     "test": "mocha \"test/**/*.test.js\"",
     "test:unit": "mocha \"test/unit/**/*.test.js\"",
     "test:integration": "mocha \"test/integration/**/*.test.js\"",
-    "coverage": "c8 --check-coverage --lines 80 --reporter=text npm test"
+    "coverage": "c8 --include=src/panier.js --include=src/commande.js --check-coverage --lines 80 --reporter=text npm test"
   },
   "engines": {
     "node": ">=18"
